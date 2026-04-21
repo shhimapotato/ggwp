@@ -179,10 +179,12 @@ function label(txt) {
 }
 
 function show(idx, btn) {
+  currentIdx = idx;
   document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
   btn.classList.add('active');
   render(idx);
   window.scrollTo({top:0,behavior:'smooth'});
+  setTimeout(() => loadEdits(idx), 50);
 }
 
 function render(idx) {
@@ -294,13 +296,6 @@ function loadEdits(idx) {
 }
 
 let currentIdx = 0;
-const _origShow = show;
-function show(idx, btn) {
-  currentIdx = idx;
-  _origShow(idx, btn);
-  setTimeout(() => loadEdits(idx), 50);
-}
-
 setTimeout(() => loadEdits(0), 50);
 </script>
 </body>
