@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rx Counseling Scripts</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#0d1117; --sur:#161b22; --bor:#30363d; --acc:#58a6ff; --grn:#3fb950; --warn:#f0883e; --red:#ff7b72; --txt:#e6edf3; --mut:#8b949e; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--bg); color:var(--txt); font-family:'IBM Plex Sans',sans-serif; }
+
+  .topbar {
+    position:sticky; top:0; z-index:10;
+    background:var(--sur); border-bottom:1px solid var(--bor);
+    padding:12px 24px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;
+  }
+  .pill { font-family:'IBM Plex Mono',monospace; font-size:12px; padding:5px 14px; border-radius:20px; border:1px solid var(--bor); background:none; color:var(--mut); cursor:pointer; transition:all .15s; }
+  .pill:hover { border-color:var(--acc); color:var(--txt); }
+  .pill.active { background:var(--acc); border-color:var(--acc); color:#0d1117; font-weight:600; }
+
+  .page { max-width:680px; margin:0 auto; padding:32px 24px 80px; }
+
+  .case-header { margin-bottom:24px; }
+  .drug { font-family:'IBM Plex Mono',monospace; font-size:22px; font-weight:600; color:var(--acc); }
+  .meta { font-size:13px; color:var(--mut); margin-top:4px; line-height:1.8; }
+  .meta b { color:var(--red); }
+  .meta .grn { color:var(--grn); }
+
+  .script { display:flex; flex-direction:column; gap:16px; }
+
+  .step-label {
+    font-family:'IBM Plex Mono',monospace; font-size:10px; text-transform:uppercase;
+    letter-spacing:.08em; color:var(--mut); margin-bottom:5px;
+  }
+
+  .line {
+    font-size:14px; line-height:1.75; color:var(--txt);
+    border-left:2px solid var(--bor);
+    padding:8px 12px;
+    outline:none;
+    white-space:pre-wrap;
+    word-break:break-word;
+    border-radius:0 4px 4px 0;
+    background:transparent;
+    transition:border-color .15s, background .15s;
+  }
+  .line:focus { border-color:var(--acc); background:rgba(88,166,255,.04); }
+  .line.say { border-color:#1f3553; }
+  .line.ask { border-color:#1a3326; }
+  .line.warn { border-color:#3d2a14; color:var(--warn); font-size:13px; }
+  .line.hl { border-color:#1a3326; color:var(--grn); }
+  .line.danger { border-color:#3d1a1a; color:var(--red); }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <button class="pill active" onclick="show(0,this)">1 — Cephalexin</button>
+  <button class="pill" onclick="show(1,this)">2 — Augmentin</button>
+  <button class="pill" onclick="show(2,this)">3 — Tamiflu</button>
+  <button class="pill" onclick="show(3,this)">4 — Bactrim</button>
+  <button class="pill" onclick="show(4,this)">5 — Zithromax</button>
+  <button class="pill" onclick="saveEdits()" style="margin-left:auto;border-color:#3fb950;color:#3fb950;" id="saveBtn">Save</button>
+</div>
+
+<div class="page" id="page"></div>
+
+<script>
+const C = [
+  {
+    drug:"Cephalexin (Keflex) 125 mg/5 mL Suspension",
+    patient:"Addison Shanahan", age:"18 months", address:"18295 Spruce St., Omaha NE 68145",
+    prescriber:"Dr. William Francis", allergy:"Erythromycin",
+    curMed:"Fluticasone Propionate Ointment 0.005% — apply BID",
+    qty:"200 mL", refills:"0", sig:"1 tsp (5 mL) by mouth every 6 hours for 10 days",
+    indication:"bacterial infection (ear, skin, or respiratory tract)",
+    dosingNote:"Give with or without food. 4 times a day for 10 days.",
+    storage:"Refrigerate after mixing. Shake well before each dose. Discard after 14 days.",
+    se:["Diarrhea / upset stomach (very common)",
+        "Rash — stop and call the doctor immediately if a rash appears"],
+    pearls:["Complete the full 10-day course even if the child feels better — stopping early can let the infection return",
+            "Shake the bottle well before every single dose"],
+    patientQ:"[Patient asks]: Do you have anything I can give for a runny nose?",
+    patientOptions:["Saline drops (Little Noses) — BEST CHOICE, safe for all ages","Children's Benadryl (diphenhydramine) — avoid under 2 years old","Children's Sudafed — avoid under 4 years old","Humidifier + nasal bulb suction — good non-drug option"],
+    exclusions:["Signs of allergic reaction (rash, hives, swelling) → stop and go to ER","Difficulty breathing or wheezing → ER immediately","Symptoms not improving after 3-4 days → refer to doctor"],
+    possibleQs:[["Is it okay if she misses a dose?","Give it as soon as you remember. If it is almost time for the next dose, skip it and continue — do not double up."],["Does this need to stay refrigerated?","Yes — refrigerate after mixing and discard after 14 days."],["Can I crush the medication and mix it with food?","This is already a liquid suspension, just shake well and measure the dose."],["She spit some out, should I give more?","If you are unsure how much she kept down, skip that dose and give the next one on schedule — do not re-dose."]],
+    patientA:"For a runny nose in an 18-month-old, I would recommend Little Noses Saline Drops — use 2-3 drops per nostril as needed. Avoid antihistamines and decongestants in children under 2.",
+    missed:"Give the missed dose as soon as you remember. If it is almost time for the next dose, skip it and continue on schedule. Do not double up."
+  },
+  {
+    drug:"Augmentin (Amoxicillin/Clavulanate) 400 mg/5 mL Suspension",
+    patient:"Jacob Barnhart", age:"4 years", address:"11509 Birch St., Omaha NE 68132",
+    prescriber:"Dr. Liesl Von Kraft", allergy:"Biaxin (clarithromycin)",
+    curMed:"Singulair 4 mg Chewable — once daily",
+    qty:"100 mL", refills:"0", sig:"1 tsp (5 mL) by mouth every 12 hours for 10 days",
+    indication:"bacterial infection (ear, sinus, or lower respiratory tract)",
+    dosingNote:"Give WITH food — reduces GI upset from clavulanate. Twice a day for 10 days.",
+    storage:"Refrigerate after mixing. Shake well before each dose. Discard after 10 days.",
+    se:["Diarrhea / loose stools (very common — due to clavulanate)",
+        "Nausea or vomiting — giving with food helps significantly"],
+    pearls:["Always give WITH food — especially important with Augmentin due to clavulanate",
+            "Complete the full 10-day course even if feeling better"],
+    patientQ:"[Patient asks]: Do you have something for a fever?",
+    patientOptions:["Children's Tylenol (acetaminophen) 160 mg/5 mL q4-6h — BEST CHOICE","Children's Motrin (ibuprofen) 100 mg/5 mL q6-8h — also appropriate for 4 years","Aspirin — NEVER use in children (Reye's syndrome)","Lukewarm bath — helpful non-drug option"],
+    exclusions:["High fever over 104°F or fever lasting more than 2-3 days → refer to doctor","Signs of allergic reaction (rash, hives, difficulty breathing) → stop and go to ER","Severe diarrhea or vomiting — not keeping medication down → refer to doctor"],
+    possibleQs:[["Can he take this with milk?","Yes, giving it with food or milk actually helps reduce stomach upset with Augmentin."],["What if he throws up right after a dose?","If he vomits within 15-20 minutes of taking it, you can give another dose. If it has been longer, skip and continue on schedule."],["Can I give Tylenol at the same time for pain?","Yes, acetaminophen is safe to use alongside Augmentin."],["Is there a generic version available?","Yes — amoxicillin/clavulanate is the generic name for Augmentin."]],
+    patientA:"For a 4-year-old with a fever, I would recommend Children's Tylenol (acetaminophen) 160 mg/5 mL — dose by weight per the package, typically every 4-6 hours as needed. Avoid aspirin in children.",
+    missed:"Give the missed dose as soon as you remember. If close to the next dose, skip it and continue. Do not double dose."
+  },
+  {
+    drug:"Tamiflu (Oseltamivir) 6 mg/mL Suspension",
+    patient:"Natalie Stewart", age:"3 years", address:"3291 N. 124 St., Omaha NE 68154",
+    prescriber:"Dr. Martin Graves", allergy:"Augmentin (amoxicillin/clavulanate)",
+    curMed:"Prevacid 15 mg Granules — mix with water, once daily",
+    qty:"75 mL", refills:"0", sig:"1.5 tsp (7.5 mL) by mouth twice daily for 5 days",
+    indication:"influenza (the flu) — to treat and shorten the duration of symptoms",
+    dosingNote:"Can give with or without food. Giving with food reduces nausea. Twice a day for 5 days.",
+    storage:"Refrigerate. Shake well before use. Discard after 17 days refrigerated (or 10 days at room temp).",
+    se:["Nausea and vomiting — most common; giving with food helps",
+        "Stomach pain / abdominal discomfort"],
+    pearls:["Most effective when started within 48 hours of flu symptom onset — timing matters",
+            "Complete the full 5-day course even if feeling better"],
+    patientQ:"[Patient asks]: Is there anything I can give for body aches?",
+    patientOptions:["Children's Motrin (ibuprofen) 100 mg/5 mL q6-8h — BEST CHOICE for flu aches","Children's Tylenol (acetaminophen) 160 mg/5 mL q4-6h — also safe","Aspirin — NEVER use in children (Reye's syndrome)","Rest and fluids — always recommend alongside"],
+    exclusions:["Symptoms started more than 48 hours ago — Tamiflu less effective → still take but notify doctor","Difficulty breathing or chest pain → ER immediately","Not improving after 2-3 days on Tamiflu → refer to doctor"],
+    possibleQs:[["Is Tamiflu a vaccine?","No — Tamiflu is an antiviral medication that treats the flu. A flu shot is the vaccine that helps prevent it."],["Can other family members get this too?","They would need to see a doctor to get their own prescription. Tamiflu can also be prescribed for prevention in some cases."],["Will this cure the flu completely?","It will not cure it but it shortens the duration and reduces severity, especially when started within 48 hours."],["Can she go back to school while on this?","She should stay home until fever-free for at least 24 hours without fever reducers, regardless of the medication."]],
+    patientA:"For a 3-year-old with body aches from the flu, Children's Motrin (ibuprofen) 100 mg/5 mL dosed by weight every 6-8 hours as needed would be appropriate. Avoid aspirin.",
+    missed:"Give the missed dose as soon as remembered. If almost time for the next dose, skip it. Do not double dose."
+  },
+  {
+    drug:"Bactrim/Septra (SMX/TMP) 200 mg–40 mg/5 mL Suspension",
+    patient:"Mark Blake", age:"5 years", address:"12365 Bedford St., Omaha NE 68136",
+    prescriber:"Dr. Amanda Weber", allergy:"Omnicef (cefdinir)",
+    curMed:"Triamcinolone Acetonide 0.1% Cream — apply BID",
+    qty:"200 mL", refills:"0", sig:"10 mL (2 tsp) by mouth twice daily for 10 days",
+    indication:"bacterial infection (UTI, ear infection, or skin infection)",
+    dosingNote:"Give with food and a full glass of water. Twice a day for 10 days.",
+    storage:"Store at room temperature. Shake well before use. Keep out of direct sunlight.",
+    se:["Nausea, vomiting, or loss of appetite",
+        "Photosensitivity — increased sun sensitivity; use sunscreen and limit sun exposure"],
+    pearls:["Encourage drinking plenty of water throughout the day — helps prevent rare kidney stone formation",
+            "Avoid prolonged sun exposure and apply sunscreen"],
+    patientQ:"[Patient asks]: Do you have anything for dry, itchy skin?",
+    patientOptions:["Continue triamcinolone BID + add Cetaphil or CeraVe moisturizer — BEST CHOICE","Hydrocortisone 1% OTC cream — weaker, already on Rx steroid","Benadryl cream — not ideal, can cause skin sensitization","Fragrance-free moisturizer alone — good adjunct but may not be enough"],
+    exclusions:["Rash spreading rapidly or child appears very ill → refer to doctor","Severe stomach pain or inability to urinate → ER immediately","Symptoms significantly worse after a few days → refer to doctor"],
+    possibleQs:[["He is allergic to Omnicef — is Bactrim safe?","Yes — Omnicef is a cephalosporin and Bactrim is a sulfonamide, completely different drug classes. No cross-reactivity."],["Does he need to drink extra water?","Yes — encourage plenty of water throughout the day to help prevent rare kidney stone formation with this medication."],["Can I give this twice a day instead of every 12 hours?","Twice a day and every 12 hours mean the same thing — just space the doses evenly throughout the day."],["What if he does not finish all of it?","It is important to complete the full course. Stopping early can allow the infection to return or become resistant."]],
+    patientA:"Since he is already using triamcinolone cream for that, I would suggest continuing as directed and adding a gentle fragrance-free moisturizer like Cetaphil or CeraVe applied after the cream. If symptoms worsen, follow up with the doctor.",
+    missed:"Give the missed dose as soon as remembered. If close to the next dose, skip and continue. Do not double dose."
+  },
+  {
+    drug:"Zithromax (Azithromycin) 200 mg/5 mL Suspension",
+    patient:"Bailey Turner", age:"7 years", address:"2574 Grover St., Omaha NE 68105",
+    prescriber:"Dr. Hannah Harrington", allergy:"Keflex (cephalexin)",
+    curMed:"Fluocinolone Acetonide 0.025% Cream — apply BID",
+    qty:"45 mL", refills:"0", sig:"9 mL by mouth once daily for 5 days",
+    indication:"bacterial infection (ear infection, strep throat, or respiratory tract infection)",
+    dosingNote:"Can take with or without food. Once a day for 5 days.",
+    storage:"Store at room temperature — do NOT refrigerate. Shake well before use. Discard after 10 days.",
+    se:["Nausea, diarrhea, or stomach pain (common)",
+        "Diarrhea — if severe or watery, contact the provider"],
+    pearls:["Do NOT refrigerate — cold temperatures thicken the suspension and make accurate dosing difficult",
+            "Complete the full 5-day course even if feeling better"],
+    patientQ:"[Patient asks]: Do you have something for a sore throat?",
+    patientOptions:["Children's Tylenol (acetaminophen) 160 mg/5 mL q4-6h — BEST CHOICE","Children's Motrin (ibuprofen) 100 mg/5 mL q6-8h — also appropriate at 7 years","Chloraseptic spray — okay at 7 with caution, avoid under 6","Salt water gargle + cold fluids/popsicles — good non-drug options"],
+    exclusions:["Signs of allergic reaction (rash, hives, swelling) → stop and go to ER — NOTE: Keflex allergy, watch closely","Symptoms not improving after 3 days → refer to doctor","Severe vomiting and not keeping medication down → refer to doctor"],
+    possibleQs:[["Can she take this with dairy or food?","Yes, it can be taken with or without food. Food may actually help reduce stomach upset."],["She is allergic to Keflex — is Zithromax safe?","Yes — Keflex is a cephalosporin and Zithromax is a macrolide, completely different classes. No cross-reactivity."],["Can I stop giving it once she feels better?","No — complete the full 5-day course even if she feels better, otherwise the infection may come back."],["Does this need to be refrigerated?","No — do NOT refrigerate. Store at room temperature and discard after 10 days."]],
+    patientA:"For sore throat comfort, Children's Tylenol (acetaminophen) 160 mg/5 mL every 4-6 hours as needed is a safe option. Salt water gargles can also help at age 7. Since the antibiotic is already treating the underlying infection, symptoms should improve within a day or two.",
+    missed:"Give the missed dose as soon as remembered. If almost time for the next dose, skip it. Do not double dose."
+  }
+];
+
+function line(cls, text) {
+  return `<div class="${'line '+cls}" contenteditable="true" spellcheck="false">${text}</div>`;
+}
+
+function label(txt) {
+  return `<div class="step-label">${txt}</div>`;
+}
+
+function show(idx, btn) {
+  document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  render(idx);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function render(idx) {
+  const c = C[idx];
+  document.getElementById('page').innerHTML = `
+    <div class="case-header">
+      <div class="drug">${c.drug}</div>
+      <div class="meta">
+        ${c.patient} &middot; ${c.age} &middot; ${c.address}<br>
+        Prescriber: ${c.prescriber} &middot; Qty: ${c.qty} &middot; Refills: ${c.refills}<br>
+        Allergy: <b>${c.allergy}</b> &middot; Current med: <span class="grn">${c.curMed}</span>
+      </div>
+    </div>
+
+    <div class="script">
+
+      ${label('1. Introduction  [-1 if missed]')}
+      ${line('say', `Hi, my name is Mark and I am a pharmacist here today — how can I help you?`)}
+      ${line('hl', `[Patient]: Hi, I am here to pick up a prescription for ${c.patient}.`)}
+      ${line('say', `Of course, let me pull that up for you.`)}
+
+      ${label('2. Confirm Identity — Name + Address + DOB (all 3 required)  [-1 if missed]')}
+      ${line('ask', `Can I get the patient's full name, address, and date of birth?`)}
+      ${line('hl', `Name: ${c.patient} · Address: ${c.address} · Age/DOB: ${c.age}`)}
+      ${line('ask', `What did the doctor tell you this medication was being used for?`)}
+      ${line('hl', `Expected: ${c.indication}`)}
+      ${line('say', `Okay, do you mind if I take a few minutes to go through this medication with you?`)}
+
+      ${label('3. Allergies + Nature of Reaction  [1 pt]')}
+      ${line('ask', `Do you have any medication allergies? And what happens when you take it?`)}
+      ${line('danger', `On file: ${c.allergy} — must ask what kind of reaction occurred`)}
+
+      ${label('4. Current Medications — Rx + OTCs + Herbals/Supplements  [1 pt]')}
+      ${line('ask', `Are there any other medications being taken right now — any prescriptions, over-the-counter medications, vitamins, or herbal supplements?`)}
+      ${line('hl', `On file: ${c.curMed}`)}
+
+      ${label('5. Drug Name & Strength  [1 pt]')}
+      ${line('say', `Okay so you were prescribed ${c.drug}.`)}
+      ${line('say', `This medication is used to treat ${c.indication}.`)}
+
+      ${label('6. Dosing, Quantity & Refills  [1 pt + 1 pt]')}
+      ${line('say', `The directions are: ${c.sig}.`)}
+      ${line('say', `${c.dosingNote}`)}
+      ${line('say', `You received ${c.qty} with ${c.refills === '0' ? 'no refills' : c.refills + ' refill(s)'}.`)}
+
+      ${label('7. Storage  [1 pt]')}
+      ${line('say', `For storage: ${c.storage}`)}
+
+      ${label('8. Side Effects — name 2 most common (>10%)  [2 pts]')}
+      ${line('say', `There are a couple of side effects to be aware of:`)}
+      ${c.se.map(s => line('warn', s)).join('\n')}
+
+      ${label('9. Key Counseling Points / Clinical Pearls — name 2  [4 pts]')}
+      ${line('say', `A few important things to keep in mind:`)}
+      ${c.pearls.map(p => line('hl', p)).join('\n')}
+
+      ${label('10. Interactions  [1 pt]')}
+      ${line('say', `If you start any new medication, please contact us and we will check for interactions to make sure everything is safe.`)}
+
+      ${label('11. Missed Dose  [1 pt]')}
+      ${line('say', `If a dose is missed: ${c.missed}`)}
+
+      ${label('13. Teach-Back + Closing  [1 pt]')}
+      ${line('ask', `Before you go, can I have you repeat back some of what we went over?`)}
+      ${line('say', `That is right — please contact us anytime if you have questions. We are always here to help.`)}
+
+      ${label('14. Patient Question — OTC / Vaccine / Lifestyle  [2 pts]')}
+      ${line('hl', c.patientQ)}
+      ${line('warn', `Name the product, strength, and interval. Choose the SAFEST option for this patient.`)}
+      ${line('say', c.patientA)}
+      <div style="margin-top:8px;">
+        ${c.patientOptions.map((opt,i) => `<div class="line ${opt.includes('BEST') ? 'hl' : 'danger'}" contenteditable="true" spellcheck="false">${i+1}. ${opt}</div>`).join('')}
+      </div>
+
+      ${label('Possible Exclusion Criteria')}
+      <div style="margin-top:4px;">
+        ${c.exclusions.map(e => `<div class="line danger" contenteditable="true" spellcheck="false">⚠ ${e}</div>`).join('')}
+      </div>
+
+      ${label('Other Questions She May Ask')}
+      <div style="margin-top:4px;">
+        ${c.possibleQs.map(([q,a]) => `<div class="line warn" contenteditable="true" spellcheck="false">Q: ${q}</div><div class="line say" contenteditable="true" spellcheck="false">A: ${a}</div>`).join('')}
+      </div>
+
+    </div>
+  `;
+}
+
+render(0);
+
+function saveEdits() {
+  const lines = document.querySelectorAll('.line');
+  const data = {};
+  lines.forEach((el, i) => { data[i] = el.innerText; });
+  const key = 'rxscript_case_' + currentIdx;
+  localStorage.setItem(key, JSON.stringify(data));
+  const btn = document.getElementById('saveBtn');
+  btn.textContent = 'Saved!';
+  setTimeout(() => btn.textContent = 'Save', 1500);
+}
+
+function loadEdits(idx) {
+  const key = 'rxscript_case_' + idx;
+  const saved = localStorage.getItem(key);
+  if (!saved) return;
+  const data = JSON.parse(saved);
+  const lines = document.querySelectorAll('.line');
+  lines.forEach((el, i) => { if (data[i] !== undefined) el.innerText = data[i]; });
+}
+
+let currentIdx = 0;
+const _origShow = show;
+function show(idx, btn) {
+  currentIdx = idx;
+  _origShow(idx, btn);
+  setTimeout(() => loadEdits(idx), 50);
+}
+
+setTimeout(() => loadEdits(0), 50);
+</script>
+</body>
+</html>
