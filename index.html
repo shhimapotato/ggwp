@@ -56,11 +56,11 @@
 <body>
 
 <div class="topbar">
-  <button class="pill active" onclick="show(0,this)">1 — Cephalexin</button>
-  <button class="pill" onclick="show(1,this)">2 — Augmentin</button>
-  <button class="pill" onclick="show(2,this)">3 — Tamiflu</button>
-  <button class="pill" onclick="show(3,this)">4 — Bactrim</button>
-  <button class="pill" onclick="show(4,this)">5 — Zithromax</button>
+  <button class="pill active" onclick="show(0,this)">1 — Cephalexin · Addison</button>
+  <button class="pill" onclick="show(1,this)">2 — Augmentin · Jacob</button>
+  <button class="pill" onclick="show(2,this)">3 — Tamiflu · Natalie</button>
+  <button class="pill" onclick="show(3,this)">4 — Septra · Mark</button>
+  <button class="pill" onclick="show(4,this)">5 — Zithromax · Bailey</button>
   <button class="pill" onclick="saveEdits()" style="margin-left:auto;border-color:#3fb950;color:#3fb950;" id="saveBtn">Save</button>
 </div>
 
@@ -81,11 +81,13 @@ const C = [
         "Rash — stop and call the doctor immediately if a rash appears"],
     pearls:["Complete the full 10-day course even if the child feels better — stopping early can let the infection return",
             "Shake the bottle well before every single dose"],
-    patientQ:"[Patient asks]: Do you have anything I can give for a runny nose?",
+    patientQ:"[Patient asks]: Is there anything I can give her for the pain?",
     patientOptions:["Saline drops (Little Noses) — BEST CHOICE, safe for all ages","Children's Benadryl (diphenhydramine) — avoid under 2 years old","Children's Sudafed — avoid under 4 years old","Humidifier + nasal bulb suction — good non-drug option"],
     exclusions:["Signs of allergic reaction (rash, hives, swelling) → stop and go to ER","Difficulty breathing or wheezing → ER immediately","Symptoms not improving after 3-4 days → refer to doctor"],
+    vaccineQ:"[Patient asks]: Are there any vaccines you would recommend for her right now?",
+    vaccineA:"At 18 months Addison should be up to date on her routine childhood vaccines including MMR, varicella, hepatitis A, and DTaP. The flu vaccine is also recommended every year starting at 6 months so if she has not gotten one this season that would be a great one to get once she is feeling better. I would check with her pediatrician at the next visit.",
     possibleQs:[["Is it okay if she misses a dose?","Give it as soon as you remember. If it is almost time for the next dose, skip it and continue — do not double up."],["Does this need to stay refrigerated?","Yes — refrigerate after mixing and discard after 14 days."],["Can I crush the medication and mix it with food?","This is already a liquid suspension, just shake well and measure the dose."],["She spit some out, should I give more?","If you are unsure how much she kept down, skip that dose and give the next one on schedule — do not re-dose."]],
-    patientA:"For a runny nose in an 18-month-old, I would recommend Little Noses Saline Drops — use 2-3 drops per nostril as needed. Avoid antihistamines and decongestants in children under 2.",
+    patientA:"For an 18-month-old I would recommend acetaminophen dosed by weight every 4 to 6 hours as needed. Avoid aspirin in children.",
     missed:"Give the missed dose as soon as you remember. If it is almost time for the next dose, skip it and continue on schedule. Do not double up."
   },
   {
@@ -101,11 +103,13 @@ const C = [
         "Nausea or vomiting — giving with food helps significantly"],
     pearls:["Always give WITH food — especially important with Augmentin due to clavulanate",
             "Complete the full 10-day course even if feeling better"],
-    patientQ:"[Patient asks]: Do you have something for a fever?",
-    patientOptions:["Children's Tylenol (acetaminophen) 160 mg/5 mL q4-6h — BEST CHOICE","Children's Motrin (ibuprofen) 100 mg/5 mL q6-8h — also appropriate for 4 years","Aspirin — NEVER use in children (Reye's syndrome)","Lukewarm bath — helpful non-drug option"],
+    patientQ:"[Patient asks]: Should he get a flu shot?",
+    patientOptions:["Flu vaccine — recommended annually for everyone 6 months and older — BEST CHOICE","FluMist nasal spray — option for healthy children 2 and older","No vaccine — not recommended, especially with respiratory infection history","Wait until older — no need to wait, annual vaccine is appropriate now"],
     exclusions:["High fever over 104°F or fever lasting more than 2-3 days → refer to doctor","Signs of allergic reaction (rash, hives, difficulty breathing) → stop and go to ER","Severe diarrhea or vomiting — not keeping medication down → refer to doctor"],
+    vaccineQ:"[Patient asks]: Are there any vaccines you would recommend for him right now?",
+    vaccineA:"Yes — the flu vaccine is recommended every year for everyone 6 months and older so Jacob would be a great candidate. Since he has a history of ear and respiratory infections staying up to date on his pneumococcal vaccine is also important. I would check with his doctor at the next visit to make sure he is current on everything.",
     possibleQs:[["Can he take this with milk?","Yes, giving it with food or milk actually helps reduce stomach upset with Augmentin."],["What if he throws up right after a dose?","If he vomits within 15-20 minutes of taking it, you can give another dose. If it has been longer, skip and continue on schedule."],["Can I give Tylenol at the same time for pain?","Yes, acetaminophen is safe to use alongside Augmentin."],["Is there a generic version available?","Yes — amoxicillin/clavulanate is the generic name for Augmentin."]],
-    patientA:"For a 4-year-old with a fever, I would recommend Children's Tylenol (acetaminophen) 160 mg/5 mL — dose by weight per the package, typically every 4-6 hours as needed. Avoid aspirin in children.",
+    patientA:"Yes — the flu vaccine is recommended every year for anyone 6 months and older. Since he is 4 he is a great candidate — we can give it here or he can get it at his next doctor visit.",
     missed:"Give the missed dose as soon as you remember. If close to the next dose, skip it and continue. Do not double dose."
   },
   {
@@ -121,15 +125,17 @@ const C = [
         "Stomach pain / abdominal discomfort"],
     pearls:["Most effective when started within 48 hours of flu symptom onset — timing matters",
             "Complete the full 5-day course even if feeling better"],
-    patientQ:"[Patient asks]: Is there anything I can give for body aches?",
-    patientOptions:["Children's Motrin (ibuprofen) 100 mg/5 mL q6-8h — BEST CHOICE for flu aches","Children's Tylenol (acetaminophen) 160 mg/5 mL q4-6h — also safe","Aspirin — NEVER use in children (Reye's syndrome)","Rest and fluids — always recommend alongside"],
+    patientQ:"[Patient asks]: Is there anything else I can do at home to help her feel better?",
+    patientOptions:["Rest and plenty of fluids — most important","Pedialyte or diluted juice — helps maintain hydration","Cool mist humidifier — helps with congestion and comfort","Cool damp cloth on forehead — helps with fever comfort"],
     exclusions:["Symptoms started more than 48 hours ago — Tamiflu less effective → still take but notify doctor","Difficulty breathing or chest pain → ER immediately","Not improving after 2-3 days on Tamiflu → refer to doctor"],
+    vaccineQ:"[Patient asks]: Should she have gotten a flu shot to prevent this?",
+    vaccineA:"Yes — the flu vaccine is recommended every year starting at 6 months old. It does not guarantee she would not get the flu but it significantly reduces the severity and duration. Once she is feeling better it would be a good idea to get her vaccinated before next flu season.",
     possibleQs:[["Is Tamiflu a vaccine?","No — Tamiflu is an antiviral medication that treats the flu. A flu shot is the vaccine that helps prevent it."],["Can other family members get this too?","They would need to see a doctor to get their own prescription. Tamiflu can also be prescribed for prevention in some cases."],["Will this cure the flu completely?","It will not cure it but it shortens the duration and reduces severity, especially when started within 48 hours."],["Can she go back to school while on this?","She should stay home until fever-free for at least 24 hours without fever reducers, regardless of the medication."]],
-    patientA:"For a 3-year-old with body aches from the flu, Children's Motrin (ibuprofen) 100 mg/5 mL dosed by weight every 6-8 hours as needed would be appropriate. Avoid aspirin.",
+    patientA:"Make sure she is getting plenty of rest and staying well hydrated — water or Pedialyte work great. A cool mist humidifier can help with congestion and a cool cloth on the forehead for comfort. If her fever goes above 104 or she gets significantly worse call the doctor.",
     missed:"Give the missed dose as soon as remembered. If almost time for the next dose, skip it. Do not double dose."
   },
   {
-    drug:"Bactrim/Septra (SMX/TMP) 200 mg–40 mg/5 mL Suspension",
+    drug:"Septra (SMX/TMP) 200 mg–40 mg/5 mL Suspension",
     patient:"Mark Blake", age:"5 years", address:"12365 Bedford St., Omaha NE 68136",
     prescriber:"Dr. Amanda Weber", allergy:"Omnicef (cefdinir)",
     curMed:"Triamcinolone Acetonide 0.1% Cream — apply BID",
@@ -141,11 +147,13 @@ const C = [
         "Photosensitivity — increased sun sensitivity; use sunscreen and limit sun exposure"],
     pearls:["Encourage drinking plenty of water throughout the day — helps prevent rare kidney stone formation",
             "Avoid prolonged sun exposure and apply sunscreen"],
-    patientQ:"[Patient asks]: Do you have anything for dry, itchy skin?",
+    patientQ:"[Patient asks]: Can I give him something for the fever?",
     patientOptions:["Continue triamcinolone BID + add Cetaphil or CeraVe moisturizer — BEST CHOICE","Hydrocortisone 1% OTC cream — weaker, already on Rx steroid","Benadryl cream — not ideal, can cause skin sensitization","Fragrance-free moisturizer alone — good adjunct but may not be enough"],
     exclusions:["Rash spreading rapidly or child appears very ill → refer to doctor","Severe stomach pain or inability to urinate → ER immediately","Symptoms significantly worse after a few days → refer to doctor"],
+    vaccineQ:"[Patient asks]: Are there any vaccines you would recommend for him?",
+    vaccineA:"Yes — the flu vaccine is recommended every year for everyone 6 months and older so Mark would be a great candidate. At 5 years old he should also have received his kindergarten booster vaccines including DTaP, IPV, MMR, and varicella. I would confirm with his doctor that he is current on everything.",
     possibleQs:[["He is allergic to Omnicef — is Bactrim safe?","Yes — Omnicef is a cephalosporin and Bactrim is a sulfonamide, completely different drug classes. No cross-reactivity."],["Does he need to drink extra water?","Yes — encourage plenty of water throughout the day to help prevent rare kidney stone formation with this medication."],["Can I give this twice a day instead of every 12 hours?","Twice a day and every 12 hours mean the same thing — just space the doses evenly throughout the day."],["What if he does not finish all of it?","It is important to complete the full course. Stopping early can allow the infection to return or become resistant."]],
-    patientA:"Since he is already using triamcinolone cream for that, I would suggest continuing as directed and adding a gentle fragrance-free moisturizer like Cetaphil or CeraVe applied after the cream. If symptoms worsen, follow up with the doctor.",
+    patientA:"Yes — for a 5-year-old either acetaminophen every 4 to 6 hours or ibuprofen every 6 to 8 hours as needed would be appropriate. Never use aspirin in children.",
     missed:"Give the missed dose as soon as remembered. If close to the next dose, skip and continue. Do not double dose."
   },
   {
@@ -161,11 +169,13 @@ const C = [
         "Diarrhea — if severe or watery, contact the provider"],
     pearls:["Do NOT refrigerate — cold temperatures thicken the suspension and make accurate dosing difficult",
             "Complete the full 5-day course even if feeling better"],
-    patientQ:"[Patient asks]: Do you have something for a sore throat?",
+    patientQ:"[Patient asks]: Is there anything to help with the sore throat pain?",
     patientOptions:["Children's Tylenol (acetaminophen) 160 mg/5 mL q4-6h — BEST CHOICE","Children's Motrin (ibuprofen) 100 mg/5 mL q6-8h — also appropriate at 7 years","Chloraseptic spray — okay at 7 with caution, avoid under 6","Salt water gargle + cold fluids/popsicles — good non-drug options"],
     exclusions:["Signs of allergic reaction (rash, hives, swelling) → stop and go to ER — NOTE: Keflex allergy, watch closely","Symptoms not improving after 3 days → refer to doctor","Severe vomiting and not keeping medication down → refer to doctor"],
+    vaccineQ:"[Patient asks]: Are there any vaccines you would recommend for her?",
+    vaccineA:"Yes — the flu vaccine is recommended every year for everyone 6 months and older so Bailey is due for one if she has not gotten it this season. At 7 years old she should be current on her routine childhood vaccines — I would just confirm with her doctor at the next visit to make sure everything is up to date.",
     possibleQs:[["Can she take this with dairy or food?","Yes, it can be taken with or without food. Food may actually help reduce stomach upset."],["She is allergic to Keflex — is Zithromax safe?","Yes — Keflex is a cephalosporin and Zithromax is a macrolide, completely different classes. No cross-reactivity."],["Can I stop giving it once she feels better?","No — complete the full 5-day course even if she feels better, otherwise the infection may come back."],["Does this need to be refrigerated?","No — do NOT refrigerate. Store at room temperature and discard after 10 days."]],
-    patientA:"For sore throat comfort, Children's Tylenol (acetaminophen) 160 mg/5 mL every 4-6 hours as needed is a safe option. Salt water gargles can also help at age 7. Since the antibiotic is already treating the underlying infection, symptoms should improve within a day or two.",
+    patientA:"For a 7-year-old ibuprofen every 6 to 8 hours as needed is a solid option since it helps with both the pain and inflammation. Salt water gargles and cold fluids can also help soothe the throat. The antibiotic is already handling the infection so she should start feeling better soon.",
     missed:"Give the missed dose as soon as remembered. If almost time for the next dose, skip it. Do not double dose."
   }
 ];
@@ -202,7 +212,7 @@ function render(idx) {
     <div class="script">
 
       ${label('1. Introduction  [-1 if missed]')}
-      ${line('say', `Hi, my name is Mark and I am a pharmacist here today — how can I help you?`)}
+      ${line('say', `Hi, my name is Mark and I am a student pharmacist here today — how can I help you?`)}
       ${line('hl', `[Patient]: Hi, I am here to pick up a prescription for ${c.patient}.`)}
       ${line('say', `Of course, let me pull that up for you.`)}
 
@@ -242,7 +252,7 @@ function render(idx) {
       ${c.pearls.map(p => line('hl', p)).join('\n')}
 
       ${label('10. Interactions  [1 pt]')}
-      ${line('say', `If you start any new medication, please contact us and we will check for interactions to make sure everything is safe.`)}
+      ${line('say', `There are not any interactions with your current medications so we are all good there. However if you do start any new medication in the future please let us know and we will check for you.`)}
 
       ${label('11. Missed Dose  [1 pt]')}
       ${line('say', `If a dose is missed: ${c.missed}`)}
@@ -268,6 +278,13 @@ function render(idx) {
       <div style="margin-top:4px;">
         ${c.possibleQs.map(([q,a]) => `<div class="line warn" contenteditable="true" spellcheck="false">Q: ${q}</div><div class="line say" contenteditable="true" spellcheck="false">A: ${a}</div>`).join('')}
       </div>
+
+      ${c.vaccineQ ? `
+      ${label('Vaccine Scenario')}
+      <div style="margin-top:4px;">
+        <div class="line hl" contenteditable="true" spellcheck="false">${c.vaccineQ}</div>
+        <div class="line say" contenteditable="true" spellcheck="false">${c.vaccineA}</div>
+      </div>` : ''}
 
     </div>
   `;
